@@ -1,0 +1,59 @@
+name: Build Doubao Slim APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install build-tools
+        run: |
+          yes | sdkmanager "build-tools;34.0.0" > /dev/null
+          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
+
+      - name: Download base APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download base-16.3.0 -p "doubao_16.3.0.apk" -O doubao_16.3.0.apk
+
+      - name: Slim build
+        run: python3 build.py
+
+      - name: Align and sign
+        run: |
+          zipalign -f -p 4 build/doubao_slim_v4.apk build/v4_aligned.apk
+          apksigner sign --ks shell.keystore --ks-pass pass:123456 --key-pass pass:123456 \
+            --out build/豆包精简版_v4_signed.apk build/v4_aligned.apk
+          apksigner verify --min-sdk-version 23 build/豆包精简版_v4_signed.apk
+          cp build/豆包精简版_v4_signed.apk build/doubao_slim_v4.apk
+          ls -lh build/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: doubao-slim-v4
+          path: build/豆包精简版_v4_signed.apk
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${{ github.run_number }}"
+          gh release create "$tag" "build/doubao_slim_v4.apk" \
+            --title "豆包精简版 v4 · build ${{ github.run_number }}" \
+            --notes "自动构建：classes26 启动任务手术 + 删除地图/人脸/直播/视频引擎/特效库，387MB。安装前请卸载旧版（签名相同可直接覆盖），记得关闭应用商店自动更新。"
