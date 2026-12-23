@@ -19,12 +19,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install build-tools
+      - name: Locate preinstalled build-tools
         run: |
-          yes | sdkmanager "build-tools;34.0.0" > /dev/null
-          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
+          ls -d /usr/local/lib/android/sdk/build-tools/* || true
+          BT=$(ls -d /usr/local/lib/android/sdk/build-tools/* 2>/dev/null | sort -V | tail -1)
+          echo "BT=$BT" >> "$GITHUB_ENV"
+          echo "$BT" >> "$GITHUB_PATH"
 
       - name: Download base APK
         env:
