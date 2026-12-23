@@ -23,9 +23,8 @@ LIB_PATS = [
     "libturing_live.so",
     # 相机特效 / 人脸
     "libfacedevice.so", "libtoyger.so", "libedge-algorithm.so",
-    # v4：视频编辑/播放引擎与特效平台
-    "libttvesdk.so", "libeffect.so", "libttmplayer.so",
-    "libavmdl.so", "libavmdlbase.so", "libavmdlv2.so",
+    # v4.1：恢复 ttmplayer + avmdl*（工作模式文档视频预览需要）；仅删 ttvesdk/effect
+    "libttvesdk.so", "libeffect.so",
 ]
 ASSET_PATS = [
     "assets/map_assets/*", "assets/cfg/a/*", "assets/sdk_amap_style.data", "assets/amap_resource1_0_0.png",
